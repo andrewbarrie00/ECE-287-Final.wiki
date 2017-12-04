@@ -1,4 +1,4 @@
-Andrew Barrie: In charge of interface of the DE2-115 board throughout the maze. Worked on creating the Github page that serves as the final report of the project. Seeking aid and guidance from professors and TA's when the aid was necessary. 
+Andrew Barrie: In charge of interface of the DE2-115 board throughout the maze. Creating and working on the Github page that serves as the final report of the project. Seeking aid and guidance from professors and TA's when the aid was necessary. 
 
 Ted Luker: In charge of the interface of the maze. Created the actual maze and blocks that serve as boundaries for the maze. Connected the block that would navigate through the maze with user input (directions).  
 
