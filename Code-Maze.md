@@ -8,16 +8,16 @@ use IEEE.NUMERIC_STD.ALL;
 --library UNISIM;
 --use UNISIM.VComponents.all;
 
-entity speed is
+entity speed1 is
     Port ( CLK : in  STD_LOGIC;
            RST, ac28,c,d,e,f : in  STD_LOGIC;
 			  h1a,h1b,h1c,h1d,h1e,h1f,h1g : out  STD_LOGIC;
            HSYNC : out  STD_LOGIC;
            VSYNC, vgaclk : out  STD_LOGIC;
            RGB : out  STD_LOGIC_VECTOR (2 downto 0));
-end speed;
+end speed1;
 
-architecture Behavioral of speed is
+architecture Behavioral of speed1 is
 
 type state_type is (STATE_A, STATE_B, STATE_C,STATE_D, STATE_A1, STATE_A2, STATE_B1, STATE_B2,STATE_C1,STATE_C2,
 STATE_D1,STATE_D2,STATE_E1,STATE_E2,STATE_F1,STATE_F2,STATE_F3,STATE_4A1, STATE_4A2, STATE_4B1, STATE_4B2,STATE_4C1,STATE_4C2,STATE_4D1,STATE_4D2,STATE_4E1,STATE_4E2,STATE_4F1,STATE_4F2);
@@ -68,6 +68,8 @@ signal stateK : state_typeK := STATE_K;
 	signal videoOn : std_logic := '0';
 	signal a : std_logic := '1';
 	signal b : std_logic := '1';
+	signal c1 : std_logic := '1';
+	signal d1 : std_logic := '1';
 	signal win : std_logic := '0';
 	signal win2 : std_logic := '1';
 	signal counter2 : integer := 0;
@@ -153,38 +155,7 @@ end process clk_div;
 vgaclk <= clk25;
 
 
-process(CLK)
-begin
-if RST = '1' or ac28 = '0' then
-counter2 <= 0; 
-elsif CLK'event and CLK = '1' then 
-if counter2 < 149999999 then
-counter2 <= counter2 + 1;
-else
-counter2 <= 0;
-		end if;
-end if;
-end process;
-process(counter2)
-begin
-if counter2 >= 100000000 then
-a <= '1';
-b <= '1';
-elsif (counter2 >= 99999999 or counter2 <= 50000000) then
-a <= '0';
-b <= '1';
-elsif counter2 >= 49999999 then
-a <= '1';
-b <= '0';
-end if;
-end process;
-h1a <= (a xor b);
-h1b <= (( a xnor b) or (not a and b));
-h1c <= (( a or b) and (not a and not b));
-h1d <= ( a xor b);
-h1e <= ( a and b);
-h1f <= ( a and not b);
-h1g <= ( a or b);
+
 
 
 
@@ -512,5 +483,92 @@ begin
 		win<='0';
 	end if;
 end process winner;
+
+
+
+
+process(CLK)
+begin
+if RST = '1' or ac28 = '0' then
+counter2 <= 49999999; 
+elsif CLK'event and CLK = '1' then 
+if counter2 < 550000000 then
+counter2 <= counter2 + 1;
+else
+counter2 <= 49999999;
+		end if;
+
+end if;
+end process;
+
+
+process(counter2)
+begin
+if counter2 <= 99999999 then --9
+d1 <= '1';
+c1 <= '0';
+b <= '0';
+a <= '1';
+elsif (counter2 <= 149999999) then --8
+d1 <= '0';
+c1 <= '0';
+b <= '0';
+a <= '1';
+elsif (counter2 <= 199999999) then --7
+d1 <= '1';
+c1 <= '1';
+b <= '1';
+a <= '0';
+elsif (counter2 <= 249999999) then --6
+d1 <= '0';
+c1 <= '1';
+b <= '1';
+a <= '0';
+elsif (counter2 <= 299999999) then --5
+d1 <= '1';
+c1 <= '0';
+b <= '1';
+a <= '0';
+elsif (counter2 <= 349999999) then --4
+d1 <= '0';
+c1 <= '0';
+b <= '1';
+a <= '0';
+elsif (counter2 <= 399999999) then --3
+d1 <= '1';
+c1 <= '1';
+b <= '0';
+a <= '0';
+elsif (counter2 <= 449999999)  then--2
+d1 <= '0';
+c1 <= '1';
+b <= '0';
+a <= '0';
+elsif (counter2 <= 499999999) then --1
+d1 <= '1';
+c1 <= '0';
+b <= '0';
+a <= '0';
+elsif counter2 >= 500000000 then --0
+d1 <= '0';
+c1 <= '0';
+b <= '0';
+a <= '0';
+end if;
+end process;
+
+h1a<= (NOT a AND NOT b AND NOT c1 AND d1) OR (NOT a AND b AND NOT c1 AND NOT d1) OR (a AND b AND NOT c1 AND d1) OR (a AND NOT b AND c1 AND d1);
+
+h1b<= (NOT a AND b AND NOT c1 AND d1) OR (a AND b AND NOT c1 AND NOT d1) OR (a AND b AND c1) OR (a AND c1 AND d1) or (NOT a AND b AND c1 AND NOT d1);
+
+h1c<= (NOT a AND NOT b AND c1 AND NOT d1) OR (a AND b AND NOT c1 AND NOT d1) OR (a AND b AND c1);
+
+h1d<= (NOT a AND NOT b AND NOT c1 AND d1) OR (NOT a AND b AND NOT c1 AND NOT d1) OR (a AND NOT b AND c1 AND NOT d1) OR (b AND c1 AND d1);
+
+h1e<= (NOT a AND d1) OR (NOT b AND NOT c1 AND d1) OR (NOT a AND b AND NOT c1);
+
+h1f<= (a AND b AND NOT c1 AND d1) OR (NOT a AND NOT b AND d1) OR (NOT a AND c1 AND d1) OR (NOT a AND NOT b AND c1);
+
+h1g<= (NOT a AND NOT b AND NOT c1) OR (a AND b AND NOT c1 AND NOT d1) OR (NOT a AND b AND c1 AND d1);
 
 end Behavioral;
