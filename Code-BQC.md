@@ -6,7 +6,7 @@ use IEEE.NUMERIC_STD.ALL;
 
 entity quantum is
 port (clk, reset,a,b,c,w,rst,ac28 : in  std_logic;
-w1,x1,y1,z1,red         : out std_logic;
+w1,x1,y1,z1,red,alpha          : out std_logic;
     HSYNC : out  STD_LOGIC;
            VSYNC, vgaclk : out  STD_LOGIC;
            RGB : out  STD_LOGIC_VECTOR (2 downto 0)); 
@@ -42,6 +42,8 @@ signal abc : std_logic;
 	constant VBP : integer := 33;       --   33   Left boarder (back porch)
 	signal hPos : integer := 0;
 	signal vPos : integer := 0;
+	signal go : std_logic;
+	signal go2 : std_logic;
 	signal a0 : std_logic;  
 	signal b0 : std_logic;  
 	signal c0 : std_logic;
@@ -59,6 +61,29 @@ x1<= x;
 y1<= y;
 z1<= z;
 
+--last:process(CLK)
+--begin
+	--	if (CLK_1Hz'event and CLK_1Hz= '1') then
+		--	if a='0' and b ='1' and c ='1' then
+		--	go <= '1';
+	--		elsif a='1' and b ='0' and c ='1'  then
+		--	go <='1';
+--			elsif a='1' and b ='1' and c ='0' then
+	--		go<='1';
+		--	end if;
+--		elsif go2='1' then
+	--	go<='0';
+	--end if;
+	
+--	if (CLK_1Hz= '0') then
+--	go2<='1';
+--	else
+--	go2<='0';
+--	end if;
+	
+--end process;
+alpha <=go;
+
 
 clk_div:process(CLK)
 begin
@@ -74,7 +99,7 @@ if b='0' then b0<='0'; else b0<='1'; end if;
 if c='0' then c0<='0'; else c0<='1'; end if;
 
 if CLK'event and CLK= '1' then
-if counter < "101111101011110000100000" then
+if counter < "1011111010111100001000000" then
 counter <= counter + 1;
 else
 CLK_1Hz <= not CLK_1Hz;
@@ -83,14 +108,14 @@ end if;
 end if;
 end process Prescaler;
 
-
+--elsif CLK_1Hz'event and CLK_1Hz= '1' then
 
 prob: process (clk, reset,w,a,b,c,CLK_1Hz)
 begin  
 if reset = '1' then 
 z <= '0';
 state <= STATE_A;
-elsif CLK_1Hz'event and CLK_1Hz= '1' then
+elsif CLK_1Hz'event and CLK_1Hz= '1'  then
 case state is
 when STATE_A =>
 w2 <= '1';
@@ -99,21 +124,27 @@ y <= '0';
 z <= '0';
 if w = '0' then
 	if a='0' and b ='1' and c ='1' then
-	state <= STATE_A1;
+	state <= STATE_E1;
+	go<= not go;
 	elsif a='1' and b ='0' and c ='1' then
 	state <= STATE_A;
+	go<= not go;
 	elsif a='1' and b ='1' and c ='0' then
 	state <= STATE_C;
+	go<= not go;
 	else
 	state <= STATE_A;
 	end if;
 	elsif w = '1' then
 	if a='0' and b ='1' and c ='1' then
-	state <= STATE_C1;
+	state <= STATE_A1;
+		go<= not go;
 	elsif a='1' and b ='0' and c ='1' then
 	state <= STATE_A;
+	go<= not go;
 	elsif a='1' and b ='1' and c ='0' then
 	state <= STATE_B;
+	go<= not go;
 	else
 	state <= STATE_A;
 	end if;
@@ -129,20 +160,26 @@ z <= '0';
 if w = '0' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_F1;
+	go<= not go;
 	elsif a='1' and b ='0' and c ='1' then
 	state <= STATE_D;
+	go<= not go;
 	elsif a='1' and b ='1' and c ='0' then
 	state <= STATE_D;
+	go<= not go;
 	else
 	state <= STATE_B;
 	end if;
 	elsif w = '1' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_A2;
+	go<= not go;
 	elsif a='1' and b ='0' and c ='1' then
 	state <= STATE_B;
+	go<= not go;
 	elsif a='1' and b ='1' and c ='0' then
 	state <= STATE_A;
+	go<= not go;
 	else
 	state <= STATE_B;
 	end if;
@@ -158,20 +195,26 @@ z <= '0';
 if w = '0' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_E2;
+	go<= not go;
 	elsif a='1' and b ='0' and c ='1' then
 	state <= STATE_C;
+	go<= not go;
 	elsif a='1' and b ='1' and c ='0' then
 	state <= STATE_A;
+	go<= not go;
 	else
 	state <= STATE_C;
 	end if;
 	elsif w = '1' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_C1;
+	go<= not go;
 	elsif a='1' and b ='0' and c ='1' then
 	state <= STATE_D;
+	go<= not go;
 	elsif a='1' and b ='1' and c ='0' then
 	state <= STATE_D;
+	go<= not go;
 	else
 	state <= STATE_C;
 	end if;
@@ -187,20 +230,26 @@ z <= '1';
 if w = '0' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_F2;
+	go<= not go;
 	elsif a='1' and b ='0' and c ='1' then
 	state <= STATE_B;
+	go<= not go;
 	elsif a='1' and b ='1' and c ='0' then
 	state <= STATE_B;
+	go<= not go;
 	else
 	state <= STATE_D;
 	end if;
 	elsif w = '1' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_C2;
+	go<= not go;
 	elsif a='1' and b ='0' and c ='1' then
 	state <= STATE_C;
+	go<= not go;
 	elsif a='1' and b ='1' and c ='0' then
 	state <= STATE_C;
+	go<= not go;
 	else
 	state <= STATE_D;
 	end if;
@@ -214,22 +263,28 @@ x <= '1';
 y <= '0';
 z <= '0';
 if w = '0' then
-	if a='0' and b ='1' and c ='1' then
-	state <= STATE_A;
+	if a='0' and b ='1' and c ='1'  then
+	state <= STATE_4A1;
+	go<= not go;
 	elsif a='1' and b ='0' and c ='1' then
-	state <= STATE_A1;
+	state <= STATE_D1;
+	go<= not go;
 	elsif a='1' and b ='1' and c ='0' then
 	state <= STATE_D1;
+	go<= not go;
 	else
 	state <= STATE_A1;
 	end if;
 	elsif w = '1' then
 	if a='0' and b ='1' and c ='1' then
-	state <= STATE_4A1;
+	state <= STATE_A;
+	go<= not go;
 	elsif a='1' and b ='0' and c ='1' then
-	state <= STATE_D1;
+	state <= STATE_A1;
+	go<= not go;
 	elsif a='1' and b ='1' and c ='0' then
 	state <= STATE_A1;
+	go<= not go;
 	else
 	state <= STATE_A1;
 	end if;
@@ -245,20 +300,26 @@ z <= '0';
 if w = '0' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_4A2;
+	go<= not go;
 	elsif a='1' and b ='0' and c ='1' then
 	state <= STATE_C2;
+	go<= not go;
 	elsif a='1' and b ='1' and c ='0' then
 	state <= STATE_D2;
+	go<= not go;
 	else
 	state <= STATE_A2;
 	end if;
 	elsif w = '1' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_B;
+	go<= not go;
 	elsif a='1' and b ='0' and c ='1' then
 	state <= STATE_A2;
+	go<= not go;
 	elsif a='1' and b ='1' and c ='0' then
 	state <= STATE_A2;
+	go<= not go;
 	else
 	state <= STATE_A2;
 	end if;
@@ -274,20 +335,26 @@ z <= '0';
 if w = '0' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_4B1;
+	go<= not go;
 	elsif a='1' and b ='0' and c ='1' then
 	state <= STATE_C2;
+	go<= not go;
 	elsif a='1' and b ='1' and c ='0' then
 	state <= STATE_D2;
+	go<= not go;
 	else
 	state <= STATE_B1;
 	end if;
 	elsif w = '1' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_4B2;
+	go<= not go;
 	elsif a='1' and b ='0' and c ='1' then
 	state <= STATE_F1;
+	go<= not go;
 	elsif a='1' and b ='1' and c ='0' then
 	state <= STATE_D1;
+	go<= not go;
 	else
 	state <= STATE_B1;
 	end if;
@@ -303,20 +370,26 @@ z <= '0';
 if w = '0' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_4B2;
+	go<= not go;
 	elsif a='1' and b ='0' and c ='1' then
 	state <= STATE_C1;
+	go<= not go;
 	elsif a='1' and b ='1' and c ='0' then
 	state <= STATE_D1;
+	go<= not go;
 	else
 	state <= STATE_B2;
 	end if;
 	elsif w = '1' then
 	if a='0' and b ='1' and c ='1' then
-	state <= STATE_4B1;
+	state <= STATE_A;
+	go<= not go;
 	elsif a='1' and b ='0' and c ='1' then
 	state <= STATE_F2;
+	go<= not go;
 	elsif a='1' and b ='1' and c ='0' then
 	state <= STATE_D1;
+	go<= not go;
 	else
 	state <= STATE_B2;
 	end if;
@@ -332,20 +405,26 @@ z <= '1';
 if w = '0' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_4C1;
+	go<= not go;
 	elsif a='1' and b ='0' and c ='1' then
 	state <= STATE_C;
+	go<= not go;
 	elsif a='1' and b ='1' and c ='0' then
 	state <= STATE_A1;
+	go<= not go;
 	else
 	state <= STATE_C1;
 	end if;
 	elsif w = '1' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_D;
+	go<= not go;
 	elsif a='1' and b ='0' and c ='1' then
 	state <= STATE_C1;
+	go<= not go;
 	elsif a='1' and b ='1' and c ='0' then
 	state <= STATE_C1;
+	go<= not go;
 	else
 	state <= STATE_C1;
 	end if;
@@ -362,20 +441,26 @@ z <= '1';
 if w = '0' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_4C2;
+	go<= not go;
 	elsif a='1' and b ='0' and c ='1' then
 	state <= STATE_C;
+	go<= not go;
 	elsif a='1' and b ='1' and c ='0' then
 	state <= STATE_A2;
+	go<= not go;
 	else
 	state <= STATE_C1;
 	end if;
 	elsif w = '1' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_C;
+	go<= not go;
 	elsif a='1' and b ='0' and c ='1' then
 	state <= STATE_C2;
+	go<= not go;
 	elsif a='1' and b ='1' and c ='0' then
 	state <= STATE_C2;
+	go<= not go;
 	else
 	state <= STATE_C2;
 	end if;
@@ -391,20 +476,26 @@ z <= '1';
 if w = '0' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_4D1;
+	go<= not go;
 	elsif a='1' and b ='0' and c ='1' then
-	state <= STATE_4D2;
+	state <= STATE_A1;
+		go<= not go;
 	elsif a='1' and b ='1' and c ='0' then
 	state <= STATE_A1;
+	go<= not go;
 	else
 	state <= STATE_D1;
 	end if;
 	elsif w = '1' then
 	if a='0' and b ='1' and c ='1' then
-	state <= STATE_4D2;
+	state <= STATE_4D1;
+	go<= not go;
 	elsif a='1' and b ='0' and c ='1' then
-	state <= STATE_B1;
+	state <= STATE_E2;
+	go<= not go;
 	elsif a='1' and b ='1' and c ='0' then
 	state <= STATE_E1;
+	go<= not go;
 	else
 	state <= STATE_D1;
 	end if;
@@ -420,20 +511,26 @@ z <= '1';
 if w = '0' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_4D2;
+	go<= not go;
 	elsif a='1' and b ='0' and c ='1' then
-	state <= STATE_D2;
+	state <= STATE_B2;
+	go<= not go;
 	elsif a='1' and b ='1' and c ='0' then
 	state <= STATE_E2;
+	go<= not go;
 	else
 	state <= STATE_C1;
 	end if;
 	elsif w = '1' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_4D1;
+	go<= not go;
 	elsif a='1' and b ='0' and c ='1' then
-	state <= STATE_B2;
+	state <= STATE_E2;
+	go<= not go;
 	elsif a='1' and b ='1' and c ='0' then
 	state <= STATE_A2;
+	go<= not go;
 	else
 	state <= STATE_D2;
 	end if;
@@ -449,20 +546,26 @@ z <= '0';
 if w = '0' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_A;
+	go<= not go;
 	elsif a='1' and b ='0' and c ='1' then
 	state <= STATE_E1;
+	go<= not go;
 	elsif a='1' and b ='1' and c ='0' then
 	state <= STATE_E1;
+	go<= not go;
 	else
 	state <= STATE_E1;
 	end if;
 	elsif w = '1' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_4E1;
+	go<= not go;
 	elsif a='1' and b ='0' and c ='1' then
-	state <= STATE_D1;
+	state <= STATE_F1;
+	go<= not go;
 	elsif a='1' and b ='1' and c ='0' then
 	state <= STATE_F1;
+	go<= not go;
 	else
 	state <= STATE_E1;
 	end if;
@@ -478,20 +581,26 @@ z <= '0';
 if w = '0' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_C;
+	go<= not go;
 	elsif a='1' and b ='0' and c ='1' then
 	state <= STATE_E2;
+	go<= not go;
 	elsif a='1' and b ='1' and c ='0' then
 	state <= STATE_E2;
+	go<= not go;
 	else
 	state <= STATE_E2;
 	end if;
 	elsif w = '1' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_4E2;
+	go<= not go;
 	elsif a='1' and b ='0' and c ='1' then
 	state <= STATE_D2;
+	go<= not go;
 	elsif a='1' and b ='1' and c ='0' then
 	state <= STATE_F2;
+	go<= not go;
 	else
 	state <= STATE_E2;
 	end if;
@@ -506,21 +615,27 @@ y <= '0';
 z <= '1';
 if w = '0' then
 	if a='0' and b ='1' and c ='1' then
-	state <= STATE_C;
+	state <= STATE_D;
+	go<= not go;
 	elsif a='1' and b ='0' and c ='1' then
 	state <= STATE_F1;
+	go<= not go;
 	elsif a='1' and b ='1' and c ='0' then
 	state <= STATE_F1;
+	go<= not go;
 	else
 	state <= STATE_F1;
 	end if;
 	elsif w = '1' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_4F1;
+	go<= not go;
 	elsif a='1' and b ='0' and c ='1' then
 	state <= STATE_B;
+	go<= not go;
 	elsif a='1' and b ='1' and c ='0' then
 	state <= STATE_E1;
+	go<= not go;
 	else
 	state <= STATE_F2;
 	end if;
@@ -536,20 +651,26 @@ z <= '1';
 if w = '0' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_4F2;
+	go<= not go;
 	elsif a='1' and b ='0' and c ='1' then
 	state <= STATE_F2;
+	go<= not go;
 	elsif a='1' and b ='1' and c ='0' then
 	state <= STATE_F2;
+	go<= not go;
 	else
 	state <= STATE_F2;
 	end if;
 	elsif w = '1' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_D;
+	go<= not go;
 	elsif a='1' and b ='0' and c ='1' then
 	state <= STATE_C2;
+	go<= not go;
 	elsif a='1' and b ='1' and c ='0' then
 	state <= STATE_F2;
+	go<= not go;
 	else
 	state <= STATE_F2;
 	end if;
@@ -565,20 +686,26 @@ z <= '1';
 if w = '0' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_4F2;
+	go<= not go;
 	elsif a='1' and b ='0' and c ='1' then
 	state <= STATE_A2;
+	go<= not go;
 	elsif a='1' and b ='1' and c ='0' then
 	state <= STATE_E1;
+	go<= not go;
 	else
 	state <= STATE_F3;
 	end if;
 	elsif w = '1' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_4D1;
+	go<= not go;
 	elsif a='1' and b ='0' and c ='1' then
 	state <= STATE_B2;
+	go<= not go;
 	elsif a='1' and b ='1' and c ='0' then
 	state <= STATE_F3;
+	go<= not go;
 	else
 	state <= STATE_F3;
 	end if;
@@ -594,13 +721,15 @@ y <= '1';
 z <= '1';
 if w = '0' then
 	if a='0' and b ='1' and c ='1' then
-	state <= STATE_E1;
+	state <= STATE_A1;
+	go<= not go;
 	else
 	state <= STATE_4A1;
 	end if;
 	elsif w = '1' then
 	if a='0' and b ='1' and c ='1' then
-	state <= STATE_A1;
+	state <= STATE_E1;
+	go<= not go;
 	else
 	state <= STATE_4A1;
 	end if;
@@ -616,12 +745,14 @@ z <= '1';
 if w = '0' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_F1;
+	go<= not go;
 	else
 	state <= STATE_4A2;
 	end if;
 	elsif w = '1' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_A2;
+	go<= not go;
 	else
 	state <= STATE_4A2;
 	end if;
@@ -636,18 +767,43 @@ y <= '1';
 z <= '1';
 if w = '0' then
 	if a='0' and b ='1' and c ='1' then
-	state <= STATE_B1;
+	state <= STATE_B2;
+	go<= not go;
 	else
 	state <= STATE_4A2;
 	end if;
 	elsif w = '1' then
 	if a='0' and b ='1' and c ='1' then
-	state <= STATE_E1;
+	state <= STATE_B1;
+	go<= not go;
 	else
-	state <= STATE_4A1;
+	state <= STATE_4B1;
 	end if;
 	else
-	state <= STATE_4A1;
+	state <= STATE_4B1;
+end if;
+
+when STATE_4B2 =>
+w2 <= '1';
+x <= '1';
+y <= '1';
+z <= '1';
+if w = '0' then
+	if a='0' and b ='1' and c ='1' then
+	state <= STATE_4B1;
+	go<= not go;
+	else
+	state <= STATE_B1;
+	end if;
+	elsif w = '1' then
+	if a='0' and b ='1' and c ='1' then
+	state <= STATE_B2;
+	go<= not go;
+	else
+	state <= STATE_4B2;
+	end if;
+	else
+	state <= STATE_4B2;
 end if;
 
 when STATE_4C1 =>
@@ -658,12 +814,14 @@ z <= '1';
 if w = '0' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_C1;
+	go<= not go;
 	else
 	state <= STATE_4C1;
 	end if;
 	elsif w = '1' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_F2;
+	go<= not go;
 	else
 	state <= STATE_4C1;
 	end if;
@@ -679,12 +837,14 @@ z <= '1';
 if w = '0' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_E2;
+	go<= not go;
 	else
 	state <= STATE_4C2;
 	end if;
 	elsif w = '1' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_C2;
+	go<= not go;
 	else
 	state <= STATE_4C2;
 	end if;
@@ -699,13 +859,15 @@ y <= '1';
 z <= '1';
 if w = '0' then
 	if a='0' and b ='1' and c ='1' then
-	state <= STATE_C1;
+	state <= STATE_D1;
+	go<= not go;
 	else
 	state <= STATE_4D1;
 	end if;
 	elsif w = '1' then
 	if a='0' and b ='1' and c ='1' then
-	state <= STATE_B1;
+	state <= STATE_E1;
+	go<= not go;
 	else
 	state <= STATE_4D1;
 	end if;
@@ -720,13 +882,15 @@ y <= '1';
 z <= '1';
 if w = '0' then
 	if a='0' and b ='1' and c ='1' then
-	state <= STATE_E2;
+	state <= STATE_D2;
+	go<= not go;
 	else
 	state <= STATE_4D2;
 	end if;
 	elsif w = '1' then
 	if a='0' and b ='1' and c ='1' then
-	state <= STATE_D1;
+	state <= STATE_D2;
+	go<= not go;
 	else
 	state <= STATE_4D2;
 	end if;
@@ -742,12 +906,14 @@ z <= '1';
 if w = '0' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_E1;
+	go<= not go;
 	else
 	state <= STATE_4E1;
 	end if;
 	elsif w = '1' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_A1;
+	go<= not go;
 	else
 	state <= STATE_4E1;
 	end if;
@@ -763,12 +929,14 @@ z <= '1';
 if w = '0' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_C1;
+	go<= not go;
 	else
 	state <= STATE_4E2;
 	end if;
 	elsif w = '1' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_E2;
+	go<= not go;
 	else
 	state <= STATE_4E2;
 	end if;
@@ -784,14 +952,17 @@ z <= '1';
 if w = '0' then
 	if a='0' and b ='1' and c ='1' then
 	state <= STATE_E2;
+	go<= not go;
 	else
 	state <= STATE_4F1;
 	end if;
 	elsif w = '1' then
 	if a='0' and b ='1' and c ='1' then
-	state <= STATE_D1;
+	state <= STATE_F1;
+	go<= not go;
 	elsif a='1' and b ='0' and c ='1' then
 	state <= STATE_F2;
+	go<= not go;
 	else
 	state <= STATE_4F1;
 	end if;
@@ -1009,6 +1180,16 @@ begin
 				RGB <= "011";
 				elsif (ac28 = '1' and((hPos >=350 and hPos <= 360) AND (vPos >=240 and vPos <= 270)))then--11
 				RGB <= "011";
+				elsif (ac28 = '1' and w='1' and((hPos >=220 and hPos <= 245) AND (vPos >=100 and vPos <= 150)))then--1
+				RGB <= "011";
+				elsif (ac28 = '1' and w='0' and((hPos >=280 and hPos <= 305) AND (vPos >=100 and vPos <= 110)))then--0
+				RGB <= "011";
+				elsif (ac28 = '1' and w='0' and((hPos >=280 and hPos <= 285) AND (vPos >=100 and vPos <= 150)))then--0
+				RGB <= "011";
+				elsif (ac28 = '1' and w='0' and((hPos >=300 and hPos <= 305) AND (vPos >=100 and vPos <= 150)))then--0
+				RGB <= "011";
+				elsif (ac28 = '1' and w='0' and((hPos >=280 and hPos <= 305) AND (vPos >=140 and vPos <= 150)))then--0
+				RGB <= "011";
 			else
 				RGB <= "000";
 			end if;
@@ -1081,9 +1262,4 @@ end case;
 end if;
 end process square;
 
-
 end beh;
-
-
-
-
