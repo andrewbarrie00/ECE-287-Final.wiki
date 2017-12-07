@@ -1,4 +1,4 @@
 Issues: Difficulties displaying the second digit of the timer on HEX. 
 The boundaries for the maze is not perfectly synchronized. The block will get reseted if it comes close to certain boundaries.
 
-Known Solutions:Being able to have a counter that counts up every 50,000,000Hz.
+Known Solutions:Being able to have a counter that counts up every 50,000,000Hz. We have tried two approaches. First, having two different counters for the two different digits respectively. Second, making the second digit as a integer that counts up every time a cycle is completed, which the integer is correlated to display different numbers as a hex depending on the integer. For the boundaries, if the block controlled by the user matches any of the area of the boundary blocks. 
